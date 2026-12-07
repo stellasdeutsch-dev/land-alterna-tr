@@ -37,6 +37,17 @@
     return '<img src="' + src(p) + '" alt="' + esc(alt || "") + '" width="' + w + '" height="' + h + '"' + (cls ? ' class="' + cls + '"' : "") + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
   }
 
+  /* экраны платформы (мокапы) под блоком: b.shots = [{img, alt, cap, w, h}] */
+  function shots(html, b) {
+    if (!b.shots || !b.shots.length) return html;
+    var row = '<div class="wrap mshots">' + b.shots.map(function (s) {
+      return '<figure class="mshot reveal"><button class="mshot__btn" type="button" data-full="' + src(s.img) + '" data-cap="' + esc(s.alt) + '" aria-label="Открыть крупно: ' + esc(s.alt) + '">' +
+        img(s.img, s.alt, s.w || 1600, s.h || 1008) + '</button><figcaption>' + rich(s.cap) + "</figcaption></figure>";
+    }).join("") + "</div>";
+    var i = html.lastIndexOf("</section>");
+    return i < 0 ? html + row : html.slice(0, i) + row + html.slice(i);
+  }
+
   var I = {
     book: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/>',
     arrow: '<path d="M12 4v15"/><path d="m6 13 6 6 6-6"/>',
@@ -170,8 +181,8 @@
     var msgs = p.messages.map(function (m) {
       return '<div class="msg msg--' + m.from + '"><span lang="' + esc(C.meta.exampleLang || "en") + '">' + esc(m.text) + "</span>" + (m.note ? "<small>" + esc(m.note) + "</small>" : "") + "</div>";
     }).join("");
-    var phone = '<div class="phone reveal">' + img(p.image, p.alt, 540, 980, "phone__img") +
-      '<div class="phone__screen"><div class="chat__head"><span class="chat__ava">' + icon("chat") + '</span><span class="chat__name">' + esc(p.chatName) + '</span></div><div class="chat__body">' + msgs + "</div></div></div>";
+    var phone = p.mockup ? '<div class="phone phone--mock reveal">' + img(p.mockup, p.alt, 766, 1570, "phone__img") + "</div>" : '<div class="phone reveal">' + img(p.image, p.alt, 540, 980, "phone__img") +
+      ('<div class="phone__screen"><div class="chat__head"><span class="chat__ava">' + icon("chat") + '</span><span class="chat__name">' + esc(p.chatName) + '</span></div><div class="chat__body">' + msgs + "</div></div></div>");
     var pills = b.pills ? '<div class="pills reveal"><span class="opill">' + esc(b.pills[0]) + '</span><p class="pills__note">' + rich(b.pillsNote) + '</p><span class="opill">' + esc(b.pills[1]) + "</span></div>" : "";
     return '<section class="sec sec--points" id="' + b.id + '" data-block="Главное за минуту"><div class="wrap">' + h2(b.title) +
       '<div class="points"><ul class="points__col">' + left.join("") + "</ul>" + phone + '<ul class="points__col">' + right.join("") + "</ul></div>" + pills + "</div></section>";
@@ -306,7 +317,7 @@
     return '<div class="sticky" aria-hidden="true" data-block="Закреплённая кнопка"><a class="btn btn--xs sticky__btn" tabindex="-1" ' + a("buy", "sticky") + '><span class="btn__ic">' + icon("cart") + '</span><span class="btn__tx">' + esc(L.text) + '</span></a><small>' + esc(L.note) + "</small></div>";
   }
 
-  var html = iab() + header() + "<main>" + C.blocks.filter(visible).map(function (b) { return R[b.type] ? R[b.type](b) : ""; }).join("") + "</main>" +
+  var html = iab() + header() + "<main>" + C.blocks.filter(visible).map(function (b) { return R[b.type] ? shots(R[b.type](b), b) : ""; }).join("") + "</main>" +
     '<footer class="ftr" data-block="Подвал"><div class="wrap">' + icon("wave", "ftr__ic") + esc(C.footer) + "</div></footer>" +
     sticky() + '<div class="lb" hidden role="dialog" aria-modal="true" aria-label="Скриншот крупно"><button class="lb__x" type="button" aria-label="Закрыть">' + icon("close") + '</button><figure><figcaption></figcaption></figure></div>';
   document.getElementById("app").innerHTML = html;
@@ -349,7 +360,7 @@
   var lb = root.querySelector(".lb"), lbFig = lb.querySelector("figure"), lbCap = lb.querySelector("figcaption"), lbImg = null, lastBtn = null;
   function closeLb() { lb.hidden = true; if (lbImg) { lbImg.remove(); lbImg = null; } document.documentElement.classList.remove("no-scroll"); if (lastBtn) lastBtn.focus(); }
   root.addEventListener("click", function (e) {
-    var s = e.target.closest(".shot__btn");
+    var s = e.target.closest(".shot__btn, .mshot__btn");
     if (s) { lastBtn = s; if (!lbImg) { lbImg = document.createElement("img"); lbFig.insertBefore(lbImg, lbCap); } lbImg.src = s.dataset.full; lbImg.alt = s.dataset.cap; lbCap.textContent = s.dataset.cap; lb.hidden = false; document.documentElement.classList.add("no-scroll"); lb.querySelector(".lb__x").focus(); }
   });
   lb.addEventListener("click", function (e) { if (e.target === lb || e.target.closest(".lb__x")) closeLb(); });
