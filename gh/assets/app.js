@@ -211,7 +211,7 @@
     var pages = b.pages.map(function (pg, pi) {
       return '<div class="gpage' + (pi ? "" : " is-on") + '" data-page="' + pi + '"' + (pi ? " hidden" : "") + ">" + pg.map(function (c) {
         return '<figure class="shot"><button class="shot__btn" type="button" data-full="' + src(c.full || c.img) + '" data-cap="' + esc(c.caption) + '" aria-label="Открыть крупно: ' + esc(c.caption) + '">' +
-          img(c.img, c.caption, 720, 1000).replace(' loading="lazy"', "") + '<span class="shot__tag">' + esc(c.tag) + '</span><span class="shot__zoom">' + icon("expand") + "</span></button><figcaption>" + esc(c.caption) + "</figcaption></figure>";
+          img(c.full || c.img, c.caption, 1200, 600).replace(' loading="lazy"', "") + '<span class="shot__tag">' + esc(c.tag) + '</span><span class="shot__zoom">' + icon("expand") + "</span></button><figcaption>" + esc(c.caption) + "</figcaption></figure>";
       }).join("") + "</div>";
     }).join("");
     var dots = b.pages.map(function (_, i) { return '<button type="button" class="dot' + (i ? "" : " is-on") + '" data-go="' + i + '" aria-label="Страница ' + (i + 1) + '"></button>'; }).join("");
