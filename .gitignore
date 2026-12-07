@@ -1,0 +1,26 @@
+# образец с Behance: чужая работа, только локально
+design/
+qa/compare/
+qa/shots/
+.DS_Store
+qa/figma/png/
+qa/figma/call_*.js
+qa/figma/data_*.js
+qa/figma/*.json
+qa/figma/figma_*.png
+qa/figma/png2/
+qa/figma/blob/
+qa/figma/_*.txt
+qa/raw/cut2/parts/
+ref/
+qa/figma/png3/
+qa/figma/png4/
+qa/figma/png5/
+design/
+ref/
+qa/*.png
+qa/**/*.png
+*.mov
+*.MOV
+node_modules/
+.DS_Store
